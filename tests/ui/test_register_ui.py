@@ -1,0 +1,32 @@
+import pytest
+from pages.home_page import HomePage
+from pages.register_page import RegisterPage
+
+
+@pytest.mark.ui
+class TestRegistrationAndNavigationUI:
+    def test_home_page_loads_and_get_started_navigates_to_register(self, driver, live_server):
+        home = HomePage(driver, live_server).load()
+        assert "Welcome to Flask Authentication" in home.get_heading_text()
+
+        home.click_get_started()
+        assert "/register" in driver.current_url
+
+    def test_successful_registration_redirects_to_login(self, driver, live_server):
+        register_page = RegisterPage(driver, live_server).load()
+        register_page.register_user("uiuser1", "uiuser1@example.com", "Pass@1234")
+
+        assert "/login" in driver.current_url
+        assert "Registration successful! You can log in now." in register_page.get_flash_text()
+        assert "alert-success" in register_page.get_flash_class()
+
+    def test_duplicate_email_shows_error_alert(self, driver, live_server):
+        register_page = RegisterPage(driver, live_server).load()
+        register_page.register_user("uiuser1", "dup@example.com", "Pass@1234")
+
+        register_page.load()
+        register_page.register_user("uiuser2", "dup@example.com", "Pass@1234")
+
+        assert "/register" in driver.current_url
+        assert "Email already registered!" in register_page.get_flash_text()
+        assert "alert-danger" in register_page.get_flash_class()
