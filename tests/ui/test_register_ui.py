@@ -1,3 +1,4 @@
+import time
 import pytest
 from pages.home_page import HomePage
 from pages.register_page import RegisterPage
@@ -13,8 +14,9 @@ class TestRegistrationAndNavigationUI:
         assert "/register" in driver.current_url
 
     def test_successful_registration_redirects_to_login(self, driver, live_server):
+        unique = int(time.time() * 1000)
         register_page = RegisterPage(driver, live_server).load()
-        register_page.register_user("uiuser1", "uiuser1@example.com", "Pass@1234")
+        register_page.register_user(f"uiuser_{unique}", f"uiuser_{unique}@example.com", "Pass@1234")
 
         assert "/login" in driver.current_url
         assert "Registration successful! You can log in now." in register_page.get_flash_text()
