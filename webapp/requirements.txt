@@ -1,0 +1,6 @@
+flask
+flask_sqlalchemy
+werkzeug
+pytest
+pytest-html
+selenium
